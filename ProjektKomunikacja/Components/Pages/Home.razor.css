@@ -1,0 +1,124 @@
+﻿html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    background-color: #F5F5DC;
+    font-family: 'Inter', sans-serif;
+}
+
+
+.image-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    height: 350px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden; 
+    background-color: #F5F5DC;
+}
+
+.site-wide-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    object-position: right center;
+}
+
+@media (max-width: 1000px) {
+    .image-container {
+        height: 200px;
+    }
+}
+
+
+h2.text-center.fw-bold {
+    font-size: 32px !important;
+    color: black !important;
+    margin-bottom: 3rem;
+    font-weight: 700;
+}
+
+.offer-card {
+    background-color: #F5F5DC; 
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    border: none;
+}
+
+    .offer-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+
+.offer-image {
+    width: 100%;
+    height: 180px; 
+    object-fit: cover;
+    border-bottom: 1px solid #ccc;
+}
+
+.offer-image-placeholder {
+    background-color: #e0e0e0;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #ccc;
+}
+
+.offer-details {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.offer-name {
+    font-size: 24px !important;
+    font-weight: 700;
+    color: black !important;
+    margin-bottom: 0.5rem;
+}
+
+.offer-description {
+    font-size: 18px;
+    color: #666 !important;
+    margin-bottom: 1.5rem;
+}
+
+.offer-price {
+    font-size: 20px !important;
+    font-weight: 500;
+    color: black !important;
+}
+
+.offer-details-btn {
+    background-color: #FF9505 !important;
+    border: 1px solid #FF9505 !important;
+    color: white !important;
+    padding: 0.4rem 1.2rem;
+    border-radius: 0.25rem;
+    font-size: 18px !important;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+    .offer-details-btn:hover {
+        background-color: #e68300 !important;
+        border-color: #e68300 !important;
+    }
+
+* {
+    color: black;
+}

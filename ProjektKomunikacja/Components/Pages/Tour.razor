@@ -1,0 +1,147 @@
+﻿@page "/tour/{TourId:int}"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject AppDbContext DbContext
+@using Microsoft.EntityFrameworkCore
+@using ProjektKomunikacja.Entities
+@using ProjektKomunikacja.Services
+
+<PageTitle>@TourDetails.TourName</PageTitle>
+
+@if (TourDetails.Id == 0)
+{
+    <div class="container mt-5">
+        <p class="alert alert-info">Ładowanie szczegółów wycieczki lub nie znaleziono wycieczki o ID: @TourId...</p>
+    </div>
+}
+else
+{
+    <div class="page-content-container container mt-5">
+        <h1 class="section-header mb-4">@TourDetails.TourName</h1>
+
+        <div class="tour-image-container mb-4 text-center">
+            @if (!string.IsNullOrEmpty(TourDetails.ImageUrl))
+            {
+                <img src="@TourDetails.ImageUrl" alt="@TourDetails.TourName" class="img-fluid rounded shadow" style="max-height: 500px; width: 100%; object-fit: cover;" />
+            }
+            else
+            {
+                <div class="image-placeholder bg-secondary text-white d-flex align-items-center justify-content-center rounded shadow" style="height: 300px; width: 100%;">
+                    <div class="text-center">
+                        <i class="bi bi-image" style="font-size: 4rem;"></i>
+                        <p>Brak dostępnego zdjęcia</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="tour-description-section">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong><i class="bi bi-geo-alt"></i> Kraj:</strong> @TourDetails.CountryName</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong><i class="bi bi-clock"></i> Długość:</strong> @TourDetails.Length dni</p>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h5>Opis wycieczki:</h5>
+                <p style="white-space: pre-line;">@TourDetails.Description</p>
+            </div>
+        </div>
+
+        <hr class="my-5" />
+
+        <h3 class="section-header mb-4">Dostępne terminy</h3>
+
+        @if (TourDetails.Offers.Any(o => o.Places > 0))
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Data Wyjazdu</th>
+                            <th>Cena</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var offer in TourDetails.Offers.Where(o => o.Places > 0).OrderBy(o => o.Date))
+                        {
+                            <tr>
+                                <td>@offer.Date.ToShortDateString()</td>
+                                <td class="fw-bold text-primary">@offer.Price.ToString("N2") PLN</td>
+                                <td>
+                                    <button type="button" class="btn btn-success px-4" @onclick="() => NavigateToReservation(offer.Id)">
+                                        <i class="bi bi-cart-plus"></i> Rezerwuj
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> Obecnie brak dostępnych terminów dla tej wycieczki. Zapraszamy wkrótce!
+            </div>
+        }
+
+        <div class="mt-4 mb-5">
+            <button class="btn btn-outline-secondary" @onclick='() => Navigation.NavigateTo("/oferta")'>
+                <i class="bi bi-arrow-left"></i> Powrót do listy ofert
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int TourId { get; set; }
+
+    private TourDetailsViewModel TourDetails { get; set; } = new TourDetailsViewModel();
+
+    private class TourDetailsViewModel
+    {
+        public int Id { get; set; }
+        public string TourName { get; set; } = string.Empty;
+        public int Length { get; set; }
+        public string Description { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
+        public string CountryName { get; set; } = string.Empty;
+        public ICollection<Offer> Offers { get; set; } = new List<Offer>();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (TourId > 0)
+        {
+            var tour = await DbContext.Tours
+                .Include(t => t.Country)
+                .Include(t => t.Offers)
+                .FirstOrDefaultAsync(t => t.Id == TourId);
+
+            if (tour != null)
+            {
+                TourDetails.Id = tour.Id;
+                TourDetails.TourName = tour.TourName;
+                TourDetails.Length = tour.Length;
+                TourDetails.Description = tour.Description;
+                TourDetails.ImageUrl = tour.ImageUrl;
+                TourDetails.CountryName = tour.Country?.CountryName ?? "Nieokreślony";
+
+                TourDetails.Offers = tour.Offers
+                                        .Where(o => o.Date >= DateTime.Today)
+                                        .ToList();
+            }
+        }
+    }
+
+    private void NavigateToReservation(int offerId)
+    {
+        Navigation.NavigateTo($"/reserve/{offerId}");
+    }
+}

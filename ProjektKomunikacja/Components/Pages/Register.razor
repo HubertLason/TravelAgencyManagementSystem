@@ -1,0 +1,136 @@
+﻿@using ProjektKomunikacja
+@page "/register"
+@rendermode InteractiveServer
+@inject AppDbContext DbContext
+@inject NavigationManager NavigationManager
+@inject ProjektKomunikacja.Services.EmailService EmailService
+@using Microsoft.EntityFrameworkCore;
+@using ProjektKomunikacja.Entities;
+@using ProjektKomunikacja.Services;
+
+<PageTitle>Rejestracja</PageTitle>
+
+<div class="full-height-center">
+    <div class="form-container">
+        <h1 class="form-header">Rejestracja</h1>
+
+        <EditForm Model="@NewClient" OnValidSubmit="@HandleRegistration" FormName="registerForm">
+            <DataAnnotationsValidator />
+
+            <div class="mb-3">
+                <input type="email" placeholder="email" class="input-field" @bind="NewClient.Email" required />
+                <ValidationMessage For="@(() => NewClient.Email)" class="text-danger small" />
+            </div>
+
+            <div class="mb-3">
+                <input type="password" placeholder="hasło" class="input-field" @bind="NewClient.Password" required />
+                <ValidationMessage For="@(() => NewClient.Password)" class="text-danger small" />
+            </div>
+
+            <div class="mb-3">
+                <input type="text" placeholder="imię" class="input-field" @bind="NewClient.FirstName" required />
+                <ValidationMessage For="@(() => NewClient.FirstName)" class="text-danger small" />
+            </div>
+
+            <div class="mb-3">
+                <input type="text" placeholder="nazwisko" class="input-field" @bind="NewClient.LastName" required />
+                <ValidationMessage For="@(() => NewClient.LastName)" class="text-danger small" />
+            </div>
+
+            <button type="submit" class="submit-button" disabled="@IsProcessing">
+                @if (IsProcessing)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Tworzenie konta...</span>
+                }
+                else
+                {
+                    <span>Zarejestruj</span>
+                }
+            </button>
+        </EditForm>
+
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="alert alert-danger mt-3">@ErrorMessage</div>
+        }
+
+        @if (ShowSuccessMessage)
+        {
+            <div class="alert alert-success mt-3">
+                Rejestracja pomyślna! Wysłaliśmy e-mail powitalny.
+            </div>
+        }
+
+        <div class="login-link mt-3 text-center">
+            Masz już konto? <a href="login">Zaloguj się</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Client NewClient = new Client();
+    private string ErrorMessage = string.Empty;
+    private bool IsProcessing = false;
+    private bool ShowSuccessMessage = false;
+
+    private async Task HandleRegistration()
+    {
+        if (IsProcessing) return;
+
+        IsProcessing = true;
+        ErrorMessage = string.Empty;
+        ShowSuccessMessage = false;
+
+        try
+        {
+            var existingClient = await DbContext.Clients
+                .FirstOrDefaultAsync(c => c.Email == NewClient.Email);
+
+            string hashedPassword = BCrypt.Net.BCrypt.HashPassword(NewClient.Password);
+            string targetEmail = NewClient.Email;
+            string targetName = NewClient.FirstName;
+
+            if (existingClient != null)
+            {
+                if (!string.IsNullOrEmpty(existingClient.Password))
+                {
+                    ErrorMessage = "Użytkownik z tym adresem email już istnieje.";
+                    IsProcessing = false;
+                    return;
+                }
+
+                existingClient.Password = hashedPassword;
+                existingClient.FirstName = NewClient.FirstName;
+                existingClient.LastName = NewClient.LastName;
+                existingClient.RoleId = 2; 
+
+                DbContext.Clients.Update(existingClient);
+            }
+            else
+            {
+                NewClient.Password = hashedPassword;
+                NewClient.RoleId = 2;
+
+                DbContext.Clients.Add(NewClient);
+            }
+            await DbContext.SaveChangesAsync();
+
+            await EmailService.SendWelcomeEmailAsync(targetEmail, targetName);
+
+            ShowSuccessMessage = true;
+
+            await Task.Delay(2000);
+            NavigationManager.NavigateTo("/login");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = "Wystąpił błąd podczas rejestracji. Spróbuj ponownie później.";
+            Console.WriteLine($"Błąd rejestracji: {ex.Message}");
+        }
+        finally
+        {
+            IsProcessing = false;
+        }
+    }
+}

@@ -1,0 +1,97 @@
+﻿.container.mt-5 {
+    max-width: 900px !important;
+    margin-top: 0 !important;
+    margin-bottom: 2rem !important;
+    padding: 2.5rem;
+    background-color: #F5F5DC;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+    color: #000000;
+}
+
+h1, .h1, h4, .h4, h5, .h5 {
+    font-size: 32px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+}
+
+.card {
+    background-color: transparent !important;
+    border: 2px solid #000000 !important;
+    border-radius: 0.5rem !important;
+}
+
+.card-header.bg-primary {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+    border-bottom: 2px solid #000000 !important;
+    color: #000000 !important;
+}
+
+p, label {
+    font-size: 24px !important;
+    color: #000000 !important;
+}
+
+.text-muted {
+    font-size: 18px !important;
+    color: #444444 !important;
+}
+
+.form-control, .form-control-lg {
+    font-size: 20px !important;
+    border: 2px solid #000000 !important;
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+}
+
+.text-primary, .text-success, .fs-4 {
+    color: #000000 !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+}
+
+.btn-success, .btn-outline-secondary {
+    background-color: #FF9505 !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    padding: 12px 30px !important;
+    border-radius: 8px !important;
+    transition: transform 0.2s, background-color 0.3s !important;
+}
+
+    .btn-success:hover, .btn-outline-secondary:hover {
+        background-color: #e08200 !important;
+        transform: scale(1.05);
+    }
+
+.bg-light.rounded.small a {
+    color: #FF9505 !important;
+    font-weight: 800 !important;
+    text-decoration: underline !important;
+    font-size: 1.1em;
+}
+
+    .bg-light.rounded.small a:hover {
+        color: #e08200 !important;
+    }
+
+.alert-danger {
+    background-color: #e50000 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    font-size: 20px !important;
+}
+
+.validation-message, .text-danger.small {
+    color: #e50000 !important;
+    font-size: 16px !important;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .container.mt-5 {
+        padding: 1.5rem;
+    }
+}

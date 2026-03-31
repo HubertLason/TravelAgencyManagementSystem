@@ -1,0 +1,485 @@
+﻿@page "/admin"
+@rendermode InteractiveServer
+@inject AppDbContext DbContext
+@inject UserStateService UserStateService
+@inject NavigationManager Navigation
+@inject IWebHostEnvironment Environment
+@using Microsoft.EntityFrameworkCore
+@using ProjektKomunikacja.Entities
+@using ProjektKomunikacja.Services
+@using System.IO
+
+<PageTitle>Panel administratora</PageTitle>
+
+@if (IsAuthorized)
+{
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Panel zarządzania</h1>
+            <span class="badge bg-primary p-2">Zalogowano jako administrator: @UserStateService.UserName</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @errorMessage
+                <button type="button" class="btn-close" @onclick='() => errorMessage = ""'></button>
+            </div>
+        }
+
+        <ul class="nav nav-tabs" id="adminTabs">
+            <li class="nav-item">
+                <button class="nav-link @(ActiveTab == "countries" ? "active" : "")" @onclick='() => SetTab("countries")'>Kraje</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link @(ActiveTab == "tours" ? "active" : "")" @onclick='() => SetTab("tours")'>Wycieczki</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link @(ActiveTab == "offers" ? "active" : "")" @onclick='() => SetTab("offers")'>Oferty i rezerwacje</button>
+            </li>
+        </ul>
+
+        <div class="tab-content border border-top-0 p-4 bg-white shadow-sm mb-5">
+
+            @if (ActiveTab == "countries")
+            {
+                <h3>Zarządzaj krajami</h3>
+                <div class="d-flex gap-2 mb-3">
+                    <input @bind="tempCountryName" class="form-control" placeholder="Nazwa nowego kraju" />
+                    <button class="btn btn-success" @onclick="AddCountry">Dodaj kraj</button>
+                </div>
+                <table class="table table-hover">
+                    <thead class="table-dark"><tr><th>ID</th><th>Nazwa kraju</th><th>Akcje</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Countries)
+                        {
+                            <tr>
+                                <td>@c.Id</td>
+                                <td>@c.CountryName</td>
+                                <td><button class="btn btn-outline-danger btn-sm" @onclick="() => DeleteCountry(c.Id)">Usuń</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (ActiveTab == "tours")
+            {
+                <h3>Zarządzaj wycieczkami</h3>
+                <div class="card p-3 mb-4 @(editingTourId != null ? "border-warning bg-warning-subtle" : "bg-light") shadow-sm">
+                    <h5>@(editingTourId == null ? "Nowa wycieczka" : "Edytujesz wycieczkę ID: " + editingTourId)</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Nazwa:</label>
+                            <input @bind="tempTourName" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Kraj:</label>
+                            <select @bind="tempTourCountryId" class="form-control">
+                                <option value="0">-- Wybierz kraj --</option>
+                                @foreach (var c in Countries)
+                                {
+                                    <option value="@c.Id">@c.CountryName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Dni:</label>
+                            <input @bind="tempTourLength" type="number" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Zdjęcie:</label>
+                            <InputFile OnChange="HandleFileSelected" class="form-control" />
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Opis:</label>
+                            <textarea @bind="tempTourDesc" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-12 mt-3 d-flex gap-2">
+                            @if (editingTourId == null)
+                            {
+                                <button class="btn btn-primary w-100" @onclick="AddTour">Dodaj wycieczkę</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-warning w-100" @onclick="UpdateTour">Zapisz zmiany</button>
+                                <button class="btn btn-secondary w-50" @onclick="CancelEdit">Anuluj edycję</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Zdjęcie</th>
+                            <th>Nazwa</th>
+                            <th>Kraj</th>
+                            <th>Długość</th>
+                            <th class="text-center">Polecana (max 3)</th>
+                            <th>Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Tours)
+                        {
+                            <tr class="@(editingTourId == t.Id ? "table-warning" : "")">
+                                <td>
+                                    @if (!string.IsNullOrEmpty(t.ImageUrl))
+                                    {
+                                        <img src="@t.ImageUrl" alt="tour" style="width: 80px; height: 50px; object-fit: cover; border-radius: 4px;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary text-white text-center" style="width: 80px; line-height: 50px; font-size: 10px;">Brak foto</div>
+                                    }
+                                </td>
+                                <td><strong>@t.TourName</strong></td>
+                                <td>@t.Country?.CountryName</td>
+                                <td>@t.Length dni</td>
+                                <td class="text-center">
+                                    <div class="form-check form-switch d-flex justify-content-center">
+                                        <input class="form-check-input" type="checkbox"
+                                               checked="@FeaturedIds.Contains(t.Id)"
+                                               disabled="@(!FeaturedIds.Contains(t.Id) && FeaturedIds.Count >= 3)"
+                                               @onchange="(e) => HandleFeaturedChange(t.Id, e)"
+                                               style="cursor: pointer; transform: scale(1.2);" />
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn btn-warning btn-sm me-1" @onclick="() => StartEditTour(t)">Edytuj</button>
+                                    <button class="btn btn-danger btn-sm" @onclick="() => DeleteTour(t.Id)">Usuń</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (ActiveTab == "offers")
+            {
+                <h3>Zarządzaj ofertami</h3>
+                <div class="card p-3 mb-4 bg-light shadow-sm">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Wycieczka:</label>
+                            <select @bind="tempOfferTourId" class="form-control">
+                                <option value="0">-- Wybierz --</option>
+                                @foreach (var t in Tours)
+                                {
+                                    <option value="@t.Id">@t.TourName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3"><label class="form-label">Data:</label><input @bind="tempOfferDate" type="date" class="form-control" /></div>
+                        <div class="col-md-2"><label class="form-label">Cena:</label><input @bind="tempOfferPrice" type="number" class="form-control" /></div>
+                        <div class="col-md-2"><label class="form-label">Miejsca:</label><input @bind="tempOfferPlaces" type="number" class="form-control" /></div>
+                        <div class="col-md-2 d-flex align-items-end"><button class="btn btn-success w-100" @onclick="AddOffer">Dodaj</button></div>
+                    </div>
+                </div>
+
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr><th>Wycieczka</th><th>Data</th><th>Cena</th><th>Miejsca</th><th>Akcje</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Offers)
+                        {
+                            <tr class="@(SelectedOfferId == o.Id ? "table-primary" : "")">
+                                <td><strong>@o.Tour?.TourName</strong></td>
+                                <td>@o.Date.ToShortDateString()</td>
+                                <td>@o.Price.ToString("N2") PLN</td>
+                                <td>@o.Places</td>
+                                <td>
+                                    <button class="btn btn-info btn-sm text-white" @onclick="() => LoadReservations(o.Id)">Lista rezerwacji</button>
+                                    <button class="btn btn-outline-danger btn-sm" @onclick="() => DeleteOffer(o.Id)">Usuń</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (SelectedOfferId != 0)
+                {
+                    <div class="mt-4 p-4 border-start border-4 border-info bg-light shadow-sm rounded">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="mb-0 text-primary">Rezerwacje dla oferty #@SelectedOfferId</h4>
+                            <button class="btn-close" @onclick="() => SelectedOfferId = 0"></button>
+                        </div>
+                        <table class="table table-bordered bg-white">
+                            <thead class="table-secondary">
+                                <tr><th>Klient</th><th>Email</th><th>Miejsca</th><th>Suma</th><th class="text-center">Akcje</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var res in CurrentOfferReservations)
+                                {
+                                    <tr>
+                                        <td>@(res.Client?.FirstName + " " + res.Client?.LastName)</td>
+                                        <td>@res.Client?.Email</td>
+                                        <td>@res.ReservedPlaces</td>
+                                        <td>@res.TotalPrice.ToString("N2") PLN</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-danger btn-sm" @onclick="() => CancelReservation(res)">Anuluj rezerwację</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+else if (!CheckComplete)
+{
+    <div class="container mt-5 text-center">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Weryfikacja uprawnień administratora...</p>
+    </div>
+}
+
+@code {
+    private bool IsAuthorized = false;
+    private bool CheckComplete = false;
+    private string ActiveTab = "tours";
+    private string errorMessage = "";
+
+    private List<Country> Countries = new();
+    private List<ProjektKomunikacja.Entities.Tour> Tours = new();
+    private List<Offer> Offers = new();
+    private int SelectedOfferId = 0;
+    private List<Reservation> CurrentOfferReservations = new();
+    private List<int> FeaturedIds = new();
+
+    private int? editingTourId = null;
+    private string tempCountryName = "";
+    private string tempTourName = "";
+    private int tempTourCountryId = 0;
+    private int tempTourLength = 1;
+    private string tempTourDesc = "";
+    private int tempOfferTourId = 0;
+    private DateTime tempOfferDate = DateTime.Today;
+    private decimal tempOfferPrice = 0;
+    private int tempOfferPlaces = 10;
+    private IBrowserFile? selectedFile;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await UserStateService.InitializeAsync();
+            if (UserStateService.IsLoggedIn && UserStateService.UserRole == "Admin")
+            {
+                IsAuthorized = true;
+                await LoadAllData();
+            }
+            else
+            {
+                Navigation.NavigateTo("/");
+            }
+            CheckComplete = true;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadAllData()
+    {
+        Countries = await DbContext.Countries.ToListAsync();
+        Tours = await DbContext.Tours.Include(t => t.Country).ToListAsync();
+        Offers = await DbContext.Offers.Include(o => o.Tour).ToListAsync();
+        await LoadFeaturedIds();
+    }
+
+    private async Task LoadFeaturedIds()
+    {
+        try
+        {
+            string filePath = Path.Combine(Environment.ContentRootPath, "featured_ids.txt");
+            if (File.Exists(filePath))
+            {
+                var content = await File.ReadAllTextAsync(filePath);
+                FeaturedIds = content.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                     .Select(s => int.TryParse(s, out var id) ? id : 0)
+                                     .Where(id => id > 0).ToList();
+            }
+        }
+        catch { FeaturedIds = new(); }
+    }
+
+    private async Task HandleFeaturedChange(int tourId, ChangeEventArgs e)
+    {
+        bool isChecked = (bool)(e.Value ?? false);
+        if (isChecked && FeaturedIds.Count < 3 && !FeaturedIds.Contains(tourId)) FeaturedIds.Add(tourId);
+        else if (!isChecked) FeaturedIds.Remove(tourId);
+        await SaveFeaturedIds();
+        StateHasChanged();
+    }
+
+    private async Task SaveFeaturedIds()
+    {
+        try
+        {
+            string filePath = Path.Combine(Environment.ContentRootPath, "featured_ids.txt");
+            await File.WriteAllTextAsync(filePath, string.Join(",", FeaturedIds));
+        }
+        catch (Exception ex) { Console.WriteLine("Błąd zapisu pliku: " + ex.Message); }
+    }
+
+    private void SetTab(string tab) { ActiveTab = tab; SelectedOfferId = 0; errorMessage = ""; CancelEdit(); }
+
+    private void HandleFileSelected(InputFileChangeEventArgs e) => selectedFile = e.File;
+
+    private async Task<string> SaveImageToServer()
+    {
+        if (selectedFile == null) return "";
+        try
+        {
+            var uploadPath = Path.Combine(Environment.WebRootPath, "uploads");
+            if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
+            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(selectedFile.Name);
+            var filePath = Path.Combine(uploadPath, fileName);
+            using var stream = selectedFile.OpenReadStream(1024 * 1024 * 5);
+            using var fileStream = new FileStream(filePath, FileMode.Create);
+            await stream.CopyToAsync(fileStream);
+            return $"/uploads/{fileName}";
+        }
+        catch { return ""; }
+    }
+
+    private void StartEditTour(ProjektKomunikacja.Entities.Tour t)
+    {
+        errorMessage = "";
+        editingTourId = t.Id;
+        tempTourName = t.TourName;
+        tempTourCountryId = t.CountryId;
+        tempTourLength = t.Length;
+        tempTourDesc = t.Description ?? "";
+    }
+
+    private void CancelEdit()
+    {
+        editingTourId = null; tempTourName = ""; tempTourCountryId = 0;
+        tempTourLength = 1; tempTourDesc = ""; selectedFile = null;
+    }
+
+    private async Task UpdateTour()
+    {
+        if (editingTourId == null) return;
+        if (tempTourCountryId == 0 || string.IsNullOrWhiteSpace(tempTourName))
+        {
+            errorMessage = "Wypełnij nazwę i wybierz kraj!"; return;
+        }
+
+        var tour = await DbContext.Tours.FindAsync(editingTourId);
+        if (tour != null)
+        {
+            tour.TourName = tempTourName;
+            tour.CountryId = tempTourCountryId;
+            tour.Length = tempTourLength;
+            tour.Description = tempTourDesc;
+            if (selectedFile != null) tour.ImageUrl = await SaveImageToServer();
+
+            await DbContext.SaveChangesAsync();
+            CancelEdit();
+            await LoadAllData();
+        }
+    }
+
+    private async Task AddTour()
+    {
+        if (tempTourCountryId == 0 || string.IsNullOrWhiteSpace(tempTourName))
+        {
+            errorMessage = "Nazwa i kraj są wymagane!"; return;
+        }
+
+        string imageUrl = await SaveImageToServer();
+        var tour = new ProjektKomunikacja.Entities.Tour
+            {
+                TourName = tempTourName,
+                CountryId = tempTourCountryId,
+                Length = tempTourLength,
+                Description = tempTourDesc,
+                ImageUrl = imageUrl
+            };
+        DbContext.Tours.Add(tour);
+        await DbContext.SaveChangesAsync();
+        CancelEdit();
+        await LoadAllData();
+    }
+
+    private async Task DeleteTour(int id)
+    {
+        var tour = await DbContext.Tours.FindAsync(id);
+        if (tour != null)
+        {
+            if (FeaturedIds.Contains(id)) { FeaturedIds.Remove(id); await SaveFeaturedIds(); }
+            DbContext.Tours.Remove(tour);
+            await DbContext.SaveChangesAsync();
+            await LoadAllData();
+        }
+    }
+
+    private async Task AddCountry()
+    {
+        if (string.IsNullOrWhiteSpace(tempCountryName))
+        {
+            errorMessage = "Nazwa kraju nie może być pusta!"; return;
+        }
+        DbContext.Countries.Add(new Country { CountryName = tempCountryName });
+        await DbContext.SaveChangesAsync(); tempCountryName = ""; errorMessage = ""; await LoadAllData();
+    }
+
+    private async Task DeleteCountry(int id)
+    {
+        try
+        {
+            var item = await DbContext.Countries.FindAsync(id);
+            if (item != null)
+            {
+                DbContext.Countries.Remove(item);
+                await DbContext.SaveChangesAsync(); await LoadAllData();
+            }
+        }
+        catch { errorMessage = "Nie można usunąć kraju, który jest używany w wycieczkach!"; }
+    }
+
+    private async Task AddOffer()
+    {
+        if (tempOfferTourId == 0 || tempOfferPrice <= 0)
+        {
+            errorMessage = "Wybierz wycieczkę i podaj poprawną cenę!"; return;
+        }
+        DbContext.Offers.Add(new Offer { TourId = tempOfferTourId, Date = tempOfferDate, Price = tempOfferPrice, Places = tempOfferPlaces });
+        await DbContext.SaveChangesAsync();
+        errorMessage = "";
+        await LoadAllData();
+    }
+
+    private async Task DeleteOffer(int id)
+    {
+        var item = await DbContext.Offers.FindAsync(id);
+        if (item != null)
+        {
+            DbContext.Offers.Remove(item);
+            await DbContext.SaveChangesAsync();
+            await LoadAllData();
+        }
+    }
+
+    private async Task LoadReservations(int offerId)
+    {
+        SelectedOfferId = offerId;
+        CurrentOfferReservations = await DbContext.Reservations.Include(r => r.Client).Where(r => r.OfferId == offerId).ToListAsync();
+    }
+
+    private async Task CancelReservation(Reservation res)
+    {
+        var offer = await DbContext.Offers.FindAsync(res.OfferId);
+        if (offer != null) offer.Places += res.ReservedPlaces;
+        DbContext.Reservations.Remove(res);
+        await DbContext.SaveChangesAsync();
+        await LoadAllData();
+        await LoadReservations(SelectedOfferId);
+    }
+}

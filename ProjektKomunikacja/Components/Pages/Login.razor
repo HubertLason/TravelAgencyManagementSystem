@@ -1,0 +1,86 @@
+﻿@page "/Login"
+@using ProjektKomunikacja
+@using ProjektKomunikacja.Entities
+@using Microsoft.EntityFrameworkCore
+@using ProjektKomunikacja.Services
+@inject AppDbContext DbContext
+@inject NavigationManager NavigationManager
+@inject UserStateService UserStateService
+@rendermode InteractiveServer
+
+<PageTitle>Logowanie</PageTitle>
+
+<div class="full-height-center">
+    <div class="form-container">
+        <h1 class="form-header">Logowanie</h1>
+
+        <EditForm Model="@LoginModel" OnValidSubmit="@HandleLogin" FormName="loginForm">
+            <DataAnnotationsValidator />
+
+            <input type="email" placeholder="email" class="input-field" @bind="LoginModel.Email" required />
+            <input type="password" placeholder="hasło" class="input-field" @bind="LoginModel.Haslo" required />
+
+            <button type="submit" class="submit-button">Zaloguj</button>
+        </EditForm>
+
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="error-message">@ErrorMessage</div>
+        }
+
+        <div class="signup-link">
+            Nie masz konta? <a href="register">zarejestruj się</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    public class LoginData
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Haslo { get; set; } = string.Empty;
+    }
+
+    private LoginData LoginModel = new LoginData();
+    private string ErrorMessage = string.Empty;
+
+    private async Task HandleLogin()
+    {
+        ErrorMessage = string.Empty;
+
+        try
+        {
+            var client = await DbContext.Clients
+                .FirstOrDefaultAsync(c => c.Email == LoginModel.Email);
+
+            if (client == null || string.IsNullOrEmpty(client.Password))
+            {
+                ErrorMessage = "Nieprawidłowy email lub hasło.";
+                return;
+            }
+
+            bool isPasswordValid = BCrypt.Net.BCrypt.Verify(LoginModel.Haslo, client.Password);
+
+            if (!isPasswordValid)
+            {
+                ErrorMessage = "Nieprawidłowy email lub hasło.";
+                return;
+            }
+
+            string roleName = client.RoleId switch
+            {
+                3 => "Admin",
+                1 => "Guest",
+                _ => "User"
+            };
+            await UserStateService.Login(client.Id, client.FirstName, client.Email, roleName);
+
+            NavigationManager.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = "Wystąpił błąd podczas logowania.";
+            Console.WriteLine($"Login Error: {ex.Message}");
+        }
+    }
+}

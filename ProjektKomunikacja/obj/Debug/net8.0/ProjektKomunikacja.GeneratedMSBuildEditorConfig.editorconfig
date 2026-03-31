@@ -1,0 +1,79 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = ProjektKomunikacja
+build_property.RootNamespace = ProjektKomunikacja
+build_property.ProjectDir = C:\Users\Hubert\Desktop\WSIZ\67248 Hubert Lasoń praca inżynierska\TravelAgency\ProjektKomunikacja\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\Hubert\Desktop\WSIZ\67248 Hubert Lasoń praca inżynierska\TravelAgency\ProjektKomunikacja
+build_property._RazorSourceGeneratorDebug = 
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/App.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Error.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Routes.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-0pr46qkb7l
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Layout/NavMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2TWVudS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-89ekoyceda
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Admin.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-v1gruwjlyf
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Contact.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb250YWN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-ngxsat0n0k
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Home.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-za7cjuptuu
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Login.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-c6rv7u0j2v
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/MyReservations.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xNeVJlc2VydmF0aW9ucy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-r647dk5iph
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/OfferPage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xPZmZlclBhZ2UucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-tp6cnyr3sf
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Register.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZWdpc3Rlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-q2sd3lupyw
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Reserve.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xSZXNlcnZlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-al1spqudhf
+
+[C:/Users/Hubert/Desktop/WSIZ/67248 Hubert Lasoń praca inżynierska/TravelAgency/ProjektKomunikacja/Components/Pages/Tour.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xUb3VyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-g29buekl98

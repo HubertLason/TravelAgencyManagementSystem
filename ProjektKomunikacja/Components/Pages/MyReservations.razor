@@ -1,0 +1,174 @@
+﻿@page "/myreservations"
+@rendermode InteractiveServer
+@inject AppDbContext DbContext
+@inject UserStateService UserStateService
+@inject NavigationManager Navigation
+@using Microsoft.EntityFrameworkCore
+@using ProjektKomunikacja.Entities
+@using ProjektKomunikacja.Services
+@implements IDisposable
+
+<PageTitle>Moje Rezerwacje</PageTitle>
+
+<div class="page-content-container mt-5">
+    <h1 class="page-header">Moje rezerwacje</h1>
+
+    @if (IsInitialLoading && !UserStateService.IsLoggedIn)
+    {
+        <div class="loading-box">
+            <div class="spinner-border" role="status"></div>
+            <span>Ładowanie...</span>
+        </div>
+    }
+    else if (!UserStateService.IsLoggedIn)
+    {
+        <div class="alert alert-danger">
+            Musisz być zalogowany, aby zobaczyć swoje rezerwacje.
+            <a href="/login" class="alert-link">Zaloguj się</a>
+        </div>
+    }
+    else if (Reservations == null)
+    {
+        <div class="loading-box">
+            <div class="spinner-border" role="status"></div>
+            <span>Pobieranie danych...</span>
+        </div>
+    }
+    else if (Reservations.Any())
+    {
+        <div class="table-responsive-wrapper">
+            <table class="table responsive-table mt-4">
+                <thead>
+                    <tr>
+                        <th>Wycieczka</th>
+                        <th>Termin Wyjazdu</th>
+                        <th>Miejsca</th>
+                        <th>Koszt</th>
+                        <th>Data Rezerwacji</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var res in Reservations)
+                    {
+                        <tr>
+                            <td data-label="Wycieczka">
+                                <a href="/tour/@res.TourId" class="tour-link">@res.TourName</a>
+                            </td>
+                            <td data-label="Termin">@res.OfferDate.ToShortDateString()</td>
+                            <td data-label="Miejsca">@res.ReservedPlaces</td>
+                            <td data-label="Koszt">@res.TotalPrice.ToString("N2") PLN</td>
+                            <td data-label="Data Rez.">@res.ReservationDate.ToShortDateString()</td>
+                            <td data-label="">
+                                <button class="btn btn-cancel"
+                                        @onclick="() => CancelReservation(res.Id)"
+                                        disabled="@IsProcessing">
+                                    @if (IsProcessing)
+                                    {
+                                        <span class="spinner-border spinner-border-sm"></span>
+                                    }
+                                    else
+                                    {
+                                        <span>Anuluj</span>
+                                    }
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="alert alert-danger mt-3">@ErrorMessage</div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Nie masz żadnych aktualnych rezerwacji.
+        </div>
+    }
+</div>
+
+@code {
+    private List<ReservationViewModel>? Reservations;
+    private string ErrorMessage = string.Empty;
+    private bool IsProcessing = false;
+    private bool IsInitialLoading = true;
+
+    private class ReservationViewModel
+    {
+        public int Id { get; set; }
+        public int TourId { get; set; }
+        public string TourName { get; set; } = string.Empty;
+        public DateTime OfferDate { get; set; }
+        public int ReservedPlaces { get; set; }
+        public decimal TotalPrice { get; set; }
+        public DateTime ReservationDate { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        UserStateService.OnChange += HandleStateChange;
+        if (UserStateService.IsLoggedIn) await LoadReservations();
+        IsInitialLoading = false;
+    }
+
+    private async void HandleStateChange()
+    {
+        await InvokeAsync(async () =>
+        {
+            if (UserStateService.IsLoggedIn && Reservations == null) await LoadReservations();
+            IsInitialLoading = false;
+            StateHasChanged();
+        });
+    }
+
+    private async Task LoadReservations()
+    {
+        try
+        {
+            DateTime today = DateTime.Today;
+            Reservations = await DbContext.Reservations
+                .Where(r => r.ClientId == UserStateService.UserId)
+                .Include(r => r.Offer).ThenInclude(o => o.Tour)
+                .Where(r => r.Offer.Date >= today)
+                .OrderBy(r => r.Offer.Date)
+                .Select(r => new ReservationViewModel
+                    {
+                        Id = r.Id,
+                        TourId = r.Offer.TourId,
+                        TourName = r.Offer.Tour.TourName,
+                        OfferDate = r.Offer.Date,
+                        ReservedPlaces = r.ReservedPlaces,
+                        TotalPrice = r.TotalPrice,
+                        ReservationDate = r.ReservationDate
+                    }).ToListAsync();
+        }
+        catch { ErrorMessage = "Błąd ładowania danych."; }
+    }
+
+    private async Task CancelReservation(int id)
+    {
+        if (IsProcessing) return;
+        IsProcessing = true;
+        try
+        {
+            var res = await DbContext.Reservations.Include(r => r.Offer)
+                .FirstOrDefaultAsync(r => r.Id == id && r.ClientId == UserStateService.UserId);
+            if (res != null)
+            {
+                res.Offer.Places += res.ReservedPlaces;
+                DbContext.Reservations.Remove(res);
+                await DbContext.SaveChangesAsync();
+                await LoadReservations();
+            }
+        }
+        catch { ErrorMessage = "Błąd anulowania."; }
+        finally { IsProcessing = false; }
+    }
+
+    public void Dispose() => UserStateService.OnChange -= HandleStateChange;
+}

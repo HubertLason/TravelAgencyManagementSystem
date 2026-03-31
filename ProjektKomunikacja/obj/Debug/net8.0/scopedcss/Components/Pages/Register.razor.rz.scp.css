@@ -1,0 +1,79 @@
+html[b-q2sd3lupyw], body[b-q2sd3lupyw] {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body[b-q2sd3lupyw] {
+    font-family: 'Inter', sans-serif;
+    background-color: #f0f0f0;
+}
+
+.full-height-center[b-q2sd3lupyw] {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.form-container[b-q2sd3lupyw] {
+    background-color: #F5F5DC;
+    border-radius: 0.75rem;
+    padding: 2.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    max-width: 400px;
+}
+
+.form-header[b-q2sd3lupyw] {
+    font-size: 32px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.input-field[b-q2sd3lupyw] {
+    font-size: 24px;
+    border-radius: 0.5rem;
+    border: 1px solid #ccc;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.submit-button[b-q2sd3lupyw] {
+    background-color: #FF9505;
+    color: white;
+    font-size: 20px;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+    width: 100%;
+    cursor: pointer;
+    border: none;
+}
+
+    .submit-button:hover[b-q2sd3lupyw] {
+        background-color: #e08200;
+    }
+
+.login-link[b-q2sd3lupyw] {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 1rem;
+}
+
+    .login-link a[b-q2sd3lupyw] {
+        color: #FF9505 !important;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+        .login-link a:hover[b-q2sd3lupyw] {
+            text-decoration: underline;
+            color: #e08200;
+        }

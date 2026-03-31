@@ -1,0 +1,117 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject AppDbContext DbContext
+@inject NavigationManager Navigation
+@inject IWebHostEnvironment Env
+@using Microsoft.EntityFrameworkCore
+@using ProjektKomunikacja.Entities
+@using System.IO
+
+<PageTitle>Strona Główna</PageTitle>
+
+<div class="image-container">
+    <img src="/images/Baner.png" alt="Logo" class="site-wide-image" />
+</div>
+
+<div class="container my-5">
+    <h2 class="text-center mb-5 fw-bold" style="font-size: 32px; color: #000000; font-family: 'Inter', sans-serif;">
+        POLECANE WYCIECZKI
+    </h2>
+
+    <div class="row g-4 justify-content-center">
+        @if (FeaturedTours == null)
+        {
+            <div class="col-12 text-center">
+                <p style="font-size: 24px;">Ładowanie ofert...</p>
+            </div>
+        }
+        else if (FeaturedTours.Any())
+        {
+            @foreach (var tour in FeaturedTours)
+            {
+                <div class="col-12 col-md-6 col-lg-4 d-flex justify-content-center">
+                    <div class="offer-card" @onclick="() => NavigateToTour(tour.Id)" style="cursor: pointer;">
+                        @if (!string.IsNullOrEmpty(tour.ImageUrl))
+                        {
+                            <img src="@tour.ImageUrl" class="offer-image" alt="@tour.TourName" style="width: 100%; height: 200px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="offer-image-placeholder"></div>
+                        }
+
+                        <div class="offer-details p-3">
+                            <div class="offer-name mb-1" style="font-size: 24px; font-weight: 700; color: #000000;">
+                                @tour.TourName
+                            </div>
+
+                            <div class="offer-description mb-3 text-muted small" style="font-size: 16px;">
+                                @(tour.Country?.CountryName ?? "Kraj") | @tour.Length dni
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="offer-price" style="font-size: 20px; font-weight: 500; color: #000000;">
+                                    od: @(tour.Offers.Any() ? tour.Offers.Min(o => o.Price).ToString("N2") : "---") PLN
+                                </span>
+
+                                <button class="btn btn-secondary offer-details-btn"
+                                        style="background-color: #FF9505; border-color: #FF9505; color: white !important; font-size: 18px;"
+                                        @onclick:stopPropagation="true"
+                                        @onclick="() => NavigateToTour(tour.Id)">
+                                    Szczegóły
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center">
+                <p>Obecnie brak polecanych wycieczek.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<ProjektKomunikacja.Entities.Tour>? FeaturedTours;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            string filePath = Path.Combine(Env.ContentRootPath, "featured_ids.txt");
+            List<int> targetIds = new();
+
+            if (File.Exists(filePath))
+            {
+                var content = await File.ReadAllTextAsync(filePath);
+                targetIds = content.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                   .Select(s => int.TryParse(s, out var id) ? id : 0)
+                                   .Where(id => id > 0)
+                                   .ToList();
+            }
+
+            if (!targetIds.Any()) targetIds = new List<int> { 1, 2, 3 };
+
+            FeaturedTours = await DbContext.Tours
+                .Include(t => t.Country)
+                .Include(t => t.Offers)
+                .Where(t => targetIds.Contains(t.Id))
+                .ToListAsync();
+
+            FeaturedTours = FeaturedTours.OrderBy(t => targetIds.IndexOf(t.Id)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Błąd ładowania: {ex.Message}");
+        }
+    }
+
+    private void NavigateToTour(int tourId)
+    {
+        Navigation.NavigateTo($"/tour/{tourId}");
+    }
+}

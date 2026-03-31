@@ -1,0 +1,83 @@
+﻿.container.mt-5 {
+    max-width: 1200px !important;
+    margin-top: 0 !important;
+    margin-bottom: 2rem !important;
+    padding: 2.5rem;
+    background-color: #F5F5DC;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+    color: #000000;
+}
+h1, h3, h4, h5, .h4, .text-primary, .badge, .nav-link {
+    color: #000000 !important;
+}
+
+
+    .badge.bg-primary {
+        background-color: transparent !important;
+        border: 2px solid #000000 !important;
+        color: #000000 !important;
+        font-weight: 700;
+    }
+
+
+.nav-tabs {
+    border-bottom: 2px solid #000000;
+}
+
+    .nav-tabs .nav-link {
+        font-weight: 600;
+        border: 2px solid transparent;
+    }
+
+        .nav-tabs .nav-link.active {
+            background-color: #FF9505 !important;
+            color: #FFFFFF !important;
+            border: 2px solid #000000;
+            border-bottom-color: #FF9505;
+        }
+
+
+.tab-content {
+    background-color: #FFFFFF !important;
+    border: 2px solid #000000 !important;
+    border-top: none !important;
+    padding: 2rem !important;
+}
+
+
+.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-info, .btn-secondary, .btn-outline-danger {
+    background-color: #FF9505 !important;
+    color: #FFFFFF !important;
+    border: 2px solid #000000 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+}
+
+    .btn-primary:hover, .btn-success:hover, .btn-warning:hover, .btn-danger:hover, .btn-info:hover {
+        background-color: #e08200 !important;
+        color: #FFFFFF !important;
+    }
+
+
+.table {
+    border: 2px solid #000000 !important;
+    color: #000000 !important;
+}
+
+    .table thead.table-dark th {
+        background-color: #000000 !important;
+        color: #FFFFFF !important;
+    }
+
+
+.border-info {
+    border: 2px solid #000000 !important;
+    border-left: 8px solid #FF9505 !important;
+}
+
+
+.table-primary, .table-warning {
+    --bs-table-bg: rgba(255, 149, 5, 0.2) !important;
+    color: #000000 !important;
+}

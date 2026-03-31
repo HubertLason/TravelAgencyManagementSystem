@@ -1,0 +1,209 @@
+﻿@page "/oferta"
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject AppDbContext DbContext
+@using Microsoft.EntityFrameworkCore
+@using ProjektKomunikacja.Entities;
+
+<PageTitle>Oferta</PageTitle>
+
+<div id="search-bg" class="p-0 m-0 d-flex align-items-center justify-content-center">
+    <div class="container py-4 px-3">
+        <h3 class="text-start mb-4">Wyszukiwarka</h3>
+
+        <EditForm Model="@SearchCriteria" OnSubmit="@HandleSearch" FormName="searchForm">
+            <div class="row g-3 justify-content-start">
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="destination" class="form-label mb-1">Kraj</label>
+                    <select class="form-select" id="destination" @bind="SearchCriteria.CountryId">
+                        <option value="0">Wybierz (wszystkie kraje)</option>
+                        @foreach (var country in AvailableCountries)
+                        {
+                            <option value="@country.Id">@country.CountryName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="travelDateStart" class="form-label mb-1">Data wyjazdu od</label>
+                    <input type="date" class="form-control" id="travelDateStart" @bind="SearchCriteria.TravelDateStart">
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="travelDateEnd" class="form-label mb-1">do</label>
+                    <input type="date"
+                           class="form-control"
+                           id="travelDateEnd"
+                           @bind="SearchCriteria.TravelDateEnd"
+                           min="@SearchCriteria.TravelDateStart?.ToString("yyyy-MM-dd")">
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="stayLength" class="form-label mb-1">Ilość dni (min)</label>
+                    <input type="number" class="form-control" id="stayLength" placeholder="wybierz" @bind="SearchCriteria.MinLength">
+                </div>
+
+                @if (!string.IsNullOrEmpty(ValidationError))
+                {
+                    <div class="col-12">
+                        <span class="text-danger small">@ValidationError</span>
+                    </div>
+                }
+
+                <div class="col-12 text-end mt-4">
+                    <button type="submit" class="btn btn-primary px-4">Szukaj</button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+<div id="offers-section">
+    <div class="container py-5">
+        <div class="row g-4 justify-content-center">
+            @if (FoundTours == null)
+            {
+                <p>Ładowanie ofert...</p>
+            }
+            else if (FoundTours.Any())
+            {
+                @foreach (var tour in FoundTours)
+                {
+                    <div class="col-12 col-md-6 col-lg-4 d-flex justify-content-center">
+                        <div class="offer-card">
+                            @if (!string.IsNullOrEmpty(tour.ImageUrl))
+                            {
+                                <img src="@tour.ImageUrl" class="offer-image" alt="@tour.TourName" style="width: 100%; height: 200px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="offer-image-placeholder"></div>
+                            }
+
+                            <div class="offer-details p-3">
+                                <div class="offer-name mb-1">@tour.TourName</div>
+                                <div class="offer-description mb-3 text-muted small">@tour.CountryName | @tour.Length dni</div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="offer-price">od: @tour.MinPrice?.ToString("N2") PLN</span>
+                                    <button class="btn btn-secondary offer-details-btn" @onclick="() => NavigateToTour(tour.Id)">Szczegóły</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>Nie znaleziono ofert spełniających podane kryteria.</p>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private class TourSearchCriteria
+    {
+        public int CountryId { get; set; } = 0;
+        public int? MinLength { get; set; }
+        public DateTime? TravelDateStart { get; set; }
+        public DateTime? TravelDateEnd { get; set; }
+    }
+
+    private class TourViewModel
+    {
+        public int Id { get; set; }
+        public string TourName { get; set; } = string.Empty;
+        public int Length { get; set; }
+        public string CountryName { get; set; } = string.Empty;
+        public decimal? MinPrice { get; set; }
+        public string? ImageUrl { get; set; }
+    }
+
+    private TourSearchCriteria SearchCriteria = new TourSearchCriteria();
+    private List<Country> AvailableCountries = new List<Country>();
+    private List<TourViewModel>? FoundTours;
+    private string ValidationError = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AvailableCountries = await DbContext.Countries
+            .OrderBy(c => c.CountryName)
+            .ToListAsync();
+
+        await HandleSearch();
+    }
+
+    private async Task HandleSearch()
+    {
+        ValidationError = string.Empty;
+
+        if (SearchCriteria.TravelDateStart.HasValue && SearchCriteria.TravelDateEnd.HasValue)
+        {
+            if (SearchCriteria.TravelDateEnd < SearchCriteria.TravelDateStart)
+            {
+                ValidationError = "data końcowa nie może być wcześniejsza niż początkowa.";
+                FoundTours = new List<TourViewModel>();
+                return;
+            }
+        }
+
+        FoundTours = null;
+
+        var query = DbContext.Tours
+            .Include(t => t.Country)
+            .Include(t => t.Offers)
+            .AsQueryable();
+
+        if (SearchCriteria.CountryId > 0)
+        {
+            query = query.Where(t => t.CountryId == SearchCriteria.CountryId);
+        }
+
+        if (SearchCriteria.MinLength.HasValue && SearchCriteria.MinLength.Value > 0)
+        {
+            query = query.Where(t => t.Length >= SearchCriteria.MinLength.Value);
+        }
+
+        if (SearchCriteria.TravelDateStart.HasValue || SearchCriteria.TravelDateEnd.HasValue)
+        {
+            var startDate = SearchCriteria.TravelDateStart;
+            var endDate = SearchCriteria.TravelDateEnd;
+
+            query = query.Where(t => t.Offers.Any(o =>
+                (!startDate.HasValue || o.Date >= startDate.Value) &&
+                (!endDate.HasValue || o.Date <= endDate.Value) &&
+                o.Places > 0
+            ));
+        }
+        else
+        {
+            query = query.Where(t => t.Offers.Any(o => o.Places > 0));
+        }
+
+        var results = await query
+            .Select(t => new TourViewModel
+                {
+                    Id = t.Id,
+                    TourName = t.TourName,
+                    Length = t.Length,
+                    CountryName = t.Country.CountryName,
+                    ImageUrl = t.ImageUrl,
+                    MinPrice = t.Offers
+                                    .Where(o =>
+                                        (!SearchCriteria.TravelDateStart.HasValue || o.Date >= SearchCriteria.TravelDateStart.Value) &&
+                                        (!SearchCriteria.TravelDateEnd.HasValue || o.Date <= SearchCriteria.TravelDateEnd.Value) &&
+                                        o.Places > 0
+                                    )
+                                    .Min(o => (decimal?)o.Price)
+                })
+            .ToListAsync();
+
+        FoundTours = results.Where(t => t.MinPrice.HasValue).ToList();
+    }
+
+    private void NavigateToTour(int tourId)
+    {
+        Navigation.NavigateTo($"/tour/{tourId}");
+    }
+}
